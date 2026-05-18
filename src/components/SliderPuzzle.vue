@@ -3,17 +3,13 @@
     <h1>Swap the Images to Win</h1>
     <button @click="start" id="start-button">Start Game</button>
     <button @click="stop" id="stop-button">Quit</button>
-    <!-- Timer -->
     <p>Elapsed Time: {{ elapsedTime }}</p>
-    <!-- Winning message -->
-    <h1 v-if="true">You Have Won!!</h1>
-    <!-- Shuffled puzzle -->
+    <h1 v-if="isWinning">You Have Won!!</h1>
     <div class="row">
-      <!-- Idividual image slice -->
       <div
         class="column"
         v-for="(s, index) of shuffledPuzzleArray"
-        :key="s"
+        :key="index"
         @click="swap(index)"
       >
         <img :src="require(`../assets/${puzzleId}/${s}`)" />
@@ -106,11 +102,14 @@ export default {
       if (this.indexesToSwap.length === 2) {
         // destructure indexesToswap
         const [index1, index2] = this.indexesToSwap;
-        // reverse order of indexes in array
-        [this.shuffledPuzzleArray[index1], this.shuffledPuzzleArray[index2]] = [
-          this.shuffledPuzzleArray[index2],
-          this.shuffledPuzzleArray[index1],
-        ];
+        
+        // Gukosora uburyo Vue 2 imenya ko array yahindutse (Reactivity Fix)
+        const tempArray = [...this.shuffledPuzzleArray];
+        const temp = tempArray[index1];
+        tempArray[index1] = tempArray[index2];
+        tempArray[index2] = temp;
+        this.shuffledPuzzleArray = tempArray;
+
         // empty indexesToSwap array so more items can be swapped
         this.indexesToSwap = [];
       }
@@ -171,28 +170,40 @@ export default {
 
 <style scoped>
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Gabanya imirongo 3 ingana neza */
   max-width: 70vw;
-  flex-wrap: wrap;
   margin: auto;
   margin-bottom: 60px;
+  
+  /* IBI NI INGENZI CYANE KUGIRA NGO UKUREMO SPACES ZOSE BURUNDU */
+  gap: 0; 
+  row-gap: 0;
+  column-gap: 0;
+  line-height: 0;
+  font-size: 0;
 }
+
 .column {
-  flex-grow: 1;
-  width: 33%;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  font-size: 0;
+  overflow: hidden;
 }
+
 .column img {
-  max-width: 100%;
-  height: 100%;
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  margin: 0;
+  padding: 0;
 }
+
 @media (max-width: 768px) {
-  .row[data-v-4a1f852f] {
-    display: flex;
+  .row {
     max-width: 90vw;
-    max-height: 90vh;
-    flex-wrap: wrap;
-    margin: auto;
-    margin-bottom: 60px;
   }
 }
 </style>
